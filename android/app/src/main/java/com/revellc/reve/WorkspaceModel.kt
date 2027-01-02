@@ -29,6 +29,8 @@ sealed interface Page {
     data class Stays(val property: String = "", val job: String = "", val query: String = "") : Page
     data class Stay(val id: String, val caseId: String? = null) : Page
     data class GuestMessages(val id: String) : Page
+    data object Onboarding : Page
+    data object Models : Page
     data object Inspections : Page
     data object Findings : Page
     data object Supplies : Page
@@ -207,6 +209,7 @@ class WorkspaceModel(application: Application) : AndroidViewModel(application) {
     private fun openHome(user: Account) =
         open(when (user.access?.actors?.firstOrNull()?.role ?: user.role) {
             "owner" -> Page.Properties
+            "onboarding" -> Page.Onboarding
             "inspector" -> Page.Inspections
             else -> Page.Jobs
         })
@@ -302,7 +305,7 @@ class WorkspaceModel(application: Application) : AndroidViewModel(application) {
                     val access = viewer.access
                     if (access == null) api.records(key, false)
                     else {
-                        val queues = access.actors.map { actor ->
+                        val queues = access.actors.filter { it.role != "onboarding" }.map { actor ->
                             val queue = ReveApi(actor = actor.id).records(key, false)
                             // The offline copy must never contain another profile's checks or people.
                             if (actor.role == "inspector") withContext(Dispatchers.IO) { cache.writeText(queue.toString()) }
@@ -319,6 +322,35 @@ class WorkspaceModel(application: Application) : AndroidViewModel(application) {
             apply
         }
     }
+
+    private suspend fun <T> surveyRequest(actor: String, request: suspend (ReveApi, String) -> T): T {
+        val key = token ?: throw ApiError(401, "Sign in to sync your saved work.")
+        fun checkAccess() {
+            val current = account
+            if (token != key || current?.id != actor || !current.includes(actor) ||
+                current.role !in setOf("manager", "onboarding")) {
+                throw ApiError(403, "Reload your current workspace.")
+            }
+        }
+        checkAccess()
+        val result = try {
+            request(ReveApi(actor = actor), key)
+        } catch (failure: ApiError) {
+            if (token == key) {
+                if (failure.status == 401) clearSession()
+                else if (failure.status in setOf(403, 404)) SurveyQueue(getApplication(), actor).clearCache()
+            }
+            throw failure
+        }
+        checkAccess()
+        return result
+    }
+
+    internal suspend fun survey(actor: String, path: String, command: JSONObject? = null): JSONObject =
+        surveyRequest(actor) { api, key -> api.survey(key, path, command) }
+
+    internal suspend fun surveyFile(actor: String, path: String, file: File) =
+        surveyRequest(actor) { api, key -> api.surveyFile(key, path, file) }
 
     internal suspend fun stock(actor: String, path: String, command: JSONObject? = null): String {
         require(account?.includes(actor) == true)
@@ -381,6 +413,7 @@ class WorkspaceModel(application: Application) : AndroidViewModel(application) {
             account = previous.copy(id = actor.id, role = actor.role)
         }
         val viewer = account ?: return
+        if (next == Page.Onboarding || next == Page.Models || (next == Page.Chat && viewer.role == "onboarding")) return
         if (next == Page.More || next == Page.Settings || next == Page.Supplies) return
         val finance = next == Page.Finance || next == Page.Statement || next is Page.StatementEntry
         if (finance || showsInspections(next, viewer.role)) {
@@ -416,7 +449,7 @@ class WorkspaceModel(application: Application) : AndroidViewModel(application) {
                     val apply = { updateAccess(access); properties = result }
                     apply
                 }
-                Page.Settings, Page.Statement, Page.Finance, Page.Inspections, Page.Findings -> error("Handled before job navigation")
+                Page.Onboarding, Page.Models, Page.Settings, Page.Statement, Page.Finance, Page.Inspections, Page.Findings -> error("Handled before job navigation")
                 Page.Claims, Page.Jobs -> {
                     val access = offlineFallback { api.access(key) }
                     val result = if (viewer.role == "worker") offlineFallback {
@@ -462,6 +495,7 @@ class WorkspaceModel(application: Application) : AndroidViewModel(application) {
                 is Page.NotificationTarget -> {
                     val item = api.notification(key, next.id)
                     val target = when (item.kind) {
+                        "onboarding" -> Page.Onboarding
                         "income_received" -> Page.IncomeDetails(item.recordId)
                         "service_completed" -> Page.JobDetails(item.recordId)
                         "chat_message" -> Page.ChatThread(item.conversationId
@@ -985,7 +1019,14 @@ class WorkspaceModel(application: Application) : AndroidViewModel(application) {
         user.access?.actors?.forEach { scheduleSync(it.id) } ?: scheduleSync(user.id)
     }
 
+    private fun stopSync(actor: String) {
+        WorkSync.cancel(getApplication(), actor)
+        // Keep unsent evidence isolated until this profile regains access.
+        SurveyQueue(getApplication(), actor).clearCache()
+    }
+
     private fun updateAccount(user: Account) {
+        account?.access?.actors?.filterNot { user.includes(it.id) }?.forEach { stopSync(it.id) }
         val active = user.access?.actors?.find { it.id == account?.id }
         account = if (active == null) user else user.copy(id = active.id, role = active.role)
         scheduleProfiles(user)
@@ -1232,7 +1273,9 @@ class WorkspaceModel(application: Application) : AndroidViewModel(application) {
     private fun scheduleSync(accountId: String) {
         val findings = File(getApplication<Application>().noBackupFilesDir, "findings-" + accountId)
         if (findings.listFiles()?.any { it.isFile && !it.name.endsWith(".tmp") } == true ||
-            offline.pending(accountId).any { it.error == null }) WorkSync.schedule(getApplication(), accountId)
+            offline.pending(accountId).any { it.error == null } ||
+            SurveyQueue(getApplication(), accountId).entries().isNotEmpty()
+        ) WorkSync.schedule(getApplication(), accountId)
     }
 
     private suspend fun guestHandover(checkinId: String, fetch: suspend (String) -> Job?): List<Job> {
@@ -1301,7 +1344,7 @@ class WorkspaceModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun clearSession() {
-        account?.access?.actors?.forEach { WorkSync.cancel(getApplication(), it.id) } ?: account?.let { WorkSync.cancel(getApplication(), it.id) }
+        account?.access?.actors?.forEach { stopSync(it.id) } ?: account?.let { stopSync(it.id) }
         if (pushAvailable) PushNotifications.setConsent(getApplication(), null, resetSeen = true)
         pushEnabled = false
         offline.setSession(null)

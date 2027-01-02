@@ -15,6 +15,8 @@ export const sections = [
 ];
 
 const labels: Record<string, string> = {
+  onboarding: "My onboarding",
+  models: "Models",
   jobs: "Jobs",
   claims: "Claims",
   stock: "Supplies",
@@ -57,6 +59,8 @@ export function actorFor(access: Access, pathname: string, search: string) {
     ...order: (Profile | undefined)[]
   ) => order.find((p) => p?.[key].includes(id));
   switch (section) {
+    case "onboarding": return params.has("assigned") ? find("onboarding") : manager ?? find("onboarding");
+    case "models": return find("onboarding") ?? manager;
     case "findings":
     case "inspections":
       return manager ?? inspector ?? worker ?? owner;
@@ -91,9 +95,10 @@ export function actorFor(access: Access, pathname: string, search: string) {
       if (id === "approval-rules") return owner;
       return id ? match("spending", owner, manager) : (owner ?? manager);
     case "chat":
+      if (!id && params.has("assigned")) return find("onboarding");
       return id
         ? match("conversations", worker, manager, owner)
-        : (manager ?? worker ?? owner ?? inspector);
+        : (manager ?? worker ?? owner ?? inspector ?? find("onboarding"));
     case "income":
       return id === "new" ? manager : match("income", manager, owner);
     case "finance":
@@ -149,7 +154,7 @@ export function Directory({ access }: { access: Access }) {
       <nav className="directory" aria-label={tr("All sections")}>
         {access.sections.map((s) => (
           <Link key={s} to={destination(s)}>
-            {labelFor(labels[s])}
+            {labelFor(s==="onboarding" && admin ? "Property onboarding" : labels[s])}
           </Link>
         ))}
       </nav>

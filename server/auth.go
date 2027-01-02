@@ -246,8 +246,8 @@ func (a *app) createInvitation(w http.ResponseWriter, r *http.Request, account u
 		return
 	}
 	email := strings.ToLower(strings.TrimSpace(input.Email))
-	if !validEmail(email) || !validID(input.PropertyID) || (input.Role != "owner" && input.Role != "worker" && input.Role != "inspector") {
-		writeError(w, http.StatusBadRequest, "Enter an email address, an assigned property, and an owner, worker or inspector role.")
+	if !validEmail(email) || !invitable(input.Role, input.PropertyID) {
+		writeError(w, http.StatusBadRequest, "Enter an email address, a role and any required property.")
 		return
 	}
 	result, err := issueInvitation(r.Context(), a.db, email, input.Role, input.PropertyID, &account.ID)
@@ -264,9 +264,23 @@ type queryRow interface {
 	QueryRow(context.Context, string, ...any) pgx.Row
 }
 
+func invitable(role, property string) bool {
+	if role == "onboarding" {
+		return property == ""
+	}
+	return validID(property) && (role == "owner" || role == "worker" || role == "inspector")
+}
+
 func issueInvitation(ctx context.Context, db queryRow, email, role, property string, issuer *string) (invitation, error) {
 	value := token()
 	result := invitation{Token: value}
+	if role == "onboarding" {
+		err := db.QueryRow(ctx, `INSERT INTO invitations(token_hash,email,role,issued_by,expires_at)
+ SELECT $1,$2,'onboarding',id,now()+interval '48 hours' FROM users
+ WHERE id=$3 AND role='manager' AND EXISTS(SELECT FROM property_members WHERE user_id=users.id)
+ RETURNING expires_at`, tokenHash(value), email, issuer).Scan(&result.ExpiresAt)
+		return result, err
+	}
 	err := db.QueryRow(ctx, `INSERT INTO invitations (token_hash, email, role, property_id, issued_by, expires_at)
 		SELECT $1,$2,$3,p.id,$5::uuid,now() + interval '48 hours' FROM properties p
 		WHERE p.id = $4 AND ($5::uuid IS NULL OR EXISTS (
@@ -307,8 +321,8 @@ func (a *app) acceptInvitation(w http.ResponseWriter, r *http.Request) {
 			WHERE i.token_hash = $1 AND i.accepted_at IS NULL AND i.expires_at > now()
 			AND (i.issued_by IS NULL OR EXISTS (
 				SELECT FROM property_members m JOIN users u ON u.id = m.user_id
-				WHERE m.property_id = i.property_id AND m.user_id = i.issued_by AND u.role = 'manager'))
-			RETURNING i.email, i.role, i.property_id`, tokenHash(input.Token)).Scan(&email, &role, &property)
+				WHERE (i.role='onboarding' OR m.property_id = i.property_id) AND m.user_id = i.issued_by AND u.role = 'manager'))
+			RETURNING i.email, i.role, COALESCE(i.property_id,i.issued_by)`, tokenHash(input.Token)).Scan(&email, &role, &property)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return errInvitation
 		}
@@ -350,6 +364,10 @@ func (a *app) acceptInvitation(w http.ResponseWriter, r *http.Request) {
 			if err != nil {
 				return err
 			}
+		}
+		if role == "onboarding" {
+			_, err = tx.Exec(ctx, `INSERT INTO onboarding_specialists(manager_id,specialist_id) VALUES($1,$2) ON CONFLICT DO NOTHING`, property, id)
+			return err
 		}
 		_, err = tx.Exec(ctx, `INSERT INTO property_members (property_id,user_id) VALUES ($1,$2) ON CONFLICT DO NOTHING`, property, id)
 		return err

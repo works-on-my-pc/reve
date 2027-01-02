@@ -83,3 +83,7 @@ Lead reviews and cases with property, unit, channel and mode. Show the verified 
 ## Language
 
 Keep the interface language separate from the Direct Reve listing language. Show missing and outdated fields beside the saved source.
+
+## Property onboarding
+
+Place the visit schedule and assignment above the proposed profile. Group evidence by area. During review keep the previous value beside each proposed change. Require the location or correction beside a request. Separate acceptance, activation and model release controls. See the [specialist design](../onboarding/DESIGN.md).

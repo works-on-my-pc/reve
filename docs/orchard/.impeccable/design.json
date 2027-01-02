@@ -648,7 +648,7 @@
   ],
   "narrative": {
     "northStar": "Orchard",
-    "overview": "Admins scan the day by time. Workers find their next step or claim. Owners can trace a charge and Inspectors can see what still needs a correction. Bold serif headings identify the screen. Closely spaced rows keep the work and its status together.\n\nPreview Orchard in the [browser comparison](../../prototype/index.html). It explores the same [role flows](../android-design.md) as [Service Handover](../../DESIGN.md), the only design in the Android app. The colors and measurements below describe the concept. Frontmatter dimensions and type use CSS units.",
+    "overview": "Show the survey area, pending photos and verified stage separately. Keep Finish visit unavailable until the current model has been inspected on the phone. Admins scan the day by time. Workers find their next step or claim. Owners can trace a charge and Inspectors can see what still needs a correction. Bold serif headings identify the screen. Closely spaced rows keep the work and its status together.\n\nPreview Orchard in the [browser comparison](../../prototype/index.html). It explores the same [role flows](../android-design.md) as [Service Handover](../../DESIGN.md), the only design in the Android app. The colors and measurements below describe the concept. Frontmatter dimensions and type use CSS units.",
     "keyCharacteristics": [
       "A pear green house mark sits beside Reve on a dark blue bar.",
       "Bold tabular times align across the job queue and handover steps.",
@@ -679,6 +679,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "5008ade0b870605caa7caa83fc4d84aad7d966e2de80859fc39d17cb56a2087d"
+    "digest": "72a2d6271b4ba7127ad1ff0068d227883a48a53bec3a6918e01cd0a841571cc7"
   }
 }

@@ -47,6 +47,8 @@ func (a *app) requireAccount(next accountHandler) http.HandlerFunc {
 			writeError(w, http.StatusUnauthorized, "Sign in to continue.")
 		case err != nil:
 			serverError(w, err)
+		case account.Role == "onboarding" && !onboardingRoute(r.Pattern):
+			missing(w)
 		case account.Role == "inspector" && !inspectionRoute(r.Pattern):
 			missing(w)
 		case r.Header.Get("X-Reve-Profile") != "" && r.Header.Get("X-Reve-Profile") != account.ID:
@@ -80,6 +82,7 @@ func (a *app) requireAccount(next accountHandler) http.HandlerFunc {
 
 func (a *app) handler() http.Handler {
 	api := http.NewServeMux()
+	a.onboardingRoutes(api)
 	for _, family := range []string{"stock", "fulfillment", "workday", "pocket-money"} {
 		handler := a.requireAccount(a.stockEndpoint(family))
 		api.HandleFunc("GET /api/v1/"+family, handler)
@@ -314,7 +317,7 @@ func (a *app) serveWeb(w http.ResponseWriter, r *http.Request) {
 		path == "/workspace/booking-accounting", path == "/workspace/guest-inbox", strings.HasPrefix(path, "/workspace/guest-inbox/"),
 		path == "/trips", strings.HasPrefix(path, "/trips/"), path == "/stays", path == "/living", path == "/properties",
 		strings.HasPrefix(path, "/stays/property/"), strings.HasPrefix(path, "/living/property/"), strings.HasPrefix(path, "/properties/property/"),
-		path == "/workspace/stock", path == "/workspace/all", path == "/workspace/settings", path == "/workspace/claims", path == "/workspace/findings", path == "/workspace/inspections", path == "/workspace/properties", path == "/workspace/jobs", path == "/workspace/notifications", path == "/workspace/chat", path == "/workspace/invitations", path == "/workspace/spending",
+		path == "/workspace/onboarding", path == "/workspace/models", path == "/workspace/stock", path == "/workspace/all", path == "/workspace/settings", path == "/workspace/claims", path == "/workspace/findings", path == "/workspace/inspections", path == "/workspace/properties", path == "/workspace/jobs", path == "/workspace/notifications", path == "/workspace/chat", path == "/workspace/invitations", path == "/workspace/spending",
 		strings.HasPrefix(path, "/workspace/notifications/"), strings.HasPrefix(path, "/workspace/chat/"), strings.HasPrefix(path, "/workspace/spending/"), strings.HasPrefix(path, "/workspace/income/"),
 		strings.HasPrefix(path, "/workspace/properties/"), strings.HasPrefix(path, "/workspace/jobs/"):
 		w.Header().Set("Cache-Control", "no-cache")

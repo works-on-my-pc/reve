@@ -29,6 +29,8 @@ data class WorkspaceAccess(val snapshot: String) {
             ?: owner?.takeIf { id in it.jobs }
         val current = actors.find { it.id == previous.id }
         return when (page) {
+            Page.Onboarding -> admin ?: actor("onboarding")
+            Page.Models -> actor("onboarding") ?: admin
             Page.Supplies -> admin ?: worker
             Page.Claims -> worker
             Page.Jobs -> worker ?: admin ?: owner
@@ -42,7 +44,7 @@ data class WorkspaceAccess(val snapshot: String) {
             Page.Statement, Page.Notifications, is Page.NotificationPreferences,
             is Page.NotificationTarget, is Page.ApprovalRules -> owner
             Page.Inspections, Page.Findings -> inspector ?: admin ?: worker ?: owner
-            Page.Chat -> admin ?: worker ?: owner ?: inspector
+            Page.Chat -> admin ?: worker ?: owner ?: inspector ?: actor("onboarding")
             is Page.ChatThread -> listOfNotNull(worker, admin, owner).find { page.id in it.conversations } ?: current
             Page.Spending -> owner ?: admin
             is Page.SpendingDetails -> owner?.takeIf { page.id in it.spending } ?: admin ?: owner

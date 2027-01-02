@@ -44,15 +44,19 @@ func ownerNotifications(w http.ResponseWriter, account user) bool {
 
 // Chat recipients can get, acknowledge, and follow their push target without
 // expanding the owner property inbox to manager and worker accounts.
-const notificationAudience = `(n.kind <> 'chat_message' OR EXISTS (
+const notificationAudience = `(n.kind<>'onboarding' OR EXISTS(
+ SELECT FROM onboarding_decisions e JOIN property_onboarding o ON o.id=e.assignment
+ WHERE e.id=n.record_id AND n.recipient_id IN (o.manager_id,o.specialist_id) AND o.state<>'cancelled'
+ AND ` + surveyAuthority + `)) AND (n.kind <> 'chat_message' OR EXISTS (
 	SELECT FROM chat_messages message JOIN conversations thread ON thread.id=message.conversation_id
 	JOIN users recipient ON recipient.id=n.recipient_id LEFT JOIN jobs assigned ON assigned.id=thread.job_id
 	WHERE message.id=n.record_id AND (recipient.role='manager' OR
 		(recipient.role='owner' AND thread.job_id IS NULL) OR
 		(recipient.role='worker' AND assigned.worker_id=recipient.id AND assigned.withdrawn_at IS NULL))))`
 
-const notificationsQuery = `SELECT n.id,n.kind,n.property_id,p.name AS property_name,
-	n.record_id,m.conversation_id,CASE n.kind
+const notificationsQuery = `SELECT n.id,n.kind,coalesce(n.property_id,o.id) AS property_id,coalesce(p.name,o.profile->>'name') AS property_name,
+	coalesce(o.id,n.record_id) AS record_id,m.conversation_id,CASE n.kind
+ WHEN 'onboarding' THEN 'Property onboarding'
 		WHEN 'income_received' THEN 'Income received'
 		WHEN 'stock_due' THEN 'Supplies due within 24 hours'
  WHEN 'stock_overdue' THEN 'Supplies overdue'
@@ -62,12 +66,14 @@ const notificationsQuery = `SELECT n.id,n.kind,n.property_id,p.name AS property_
 		WHEN 'chat_message' THEN 'New chat message'
 		ELSE 'Service completed' END AS title,
 	n.created_at,n.read_at
-	FROM notifications n JOIN properties p ON p.id=n.property_id
+	FROM notifications n LEFT JOIN properties p ON p.id=n.property_id
+ LEFT JOIN onboarding_decisions e ON n.kind='onboarding' AND e.id=n.record_id
+ LEFT JOIN property_onboarding o ON o.id=e.assignment
 	LEFT JOIN chat_messages m ON n.kind='chat_message' AND m.id=n.record_id
 	WHERE n.recipient_id=$1 AND ` + notificationAudience
 
 func (a *app) scheduleNotifications(w http.ResponseWriter, r *http.Request, account user) {
-	rows, err := a.db.Query(r.Context(), notificationsQuery+` AND (n.kind='schedule_changed' OR n.kind LIKE 'stock_%') AND n.read_at IS NULL ORDER BY n.created_at DESC`, account.ID)
+	rows, err := a.db.Query(r.Context(), notificationsQuery+` AND (n.kind IN ('schedule_changed','onboarding') OR n.kind LIKE 'stock_%') AND n.read_at IS NULL ORDER BY n.created_at DESC`, account.ID)
 	result, err := collect(rows, err, pgx.RowToStructByName[notification])
 	writeRecord(w, result, err)
 }
@@ -86,7 +92,7 @@ func (a *app) getNotification(w http.ResponseWriter, r *http.Request, account us
 	if !ok {
 		return
 	}
-	rows, err := a.db.Query(r.Context(), notificationsQuery+` AND n.id=$2 AND ($3='owner' OR n.kind IN ('chat_message','schedule_changed','stock_assigned','stock_handoff','stock_due','stock_overdue'))`, account.ID, id, account.Role)
+	rows, err := a.db.Query(r.Context(), notificationsQuery+` AND n.id=$2 AND ($3='owner' OR n.kind IN ('onboarding','chat_message','schedule_changed','stock_assigned','stock_handoff','stock_due','stock_overdue'))`, account.ID, id, account.Role)
 	if err != nil {
 		serverError(w, err)
 		return
@@ -101,7 +107,7 @@ func (a *app) readNotification(w http.ResponseWriter, r *http.Request, account u
 		return
 	}
 	result, err := a.db.Exec(r.Context(), `UPDATE notifications n SET read_at=COALESCE(read_at,now())
-		WHERE recipient_id=$1 AND id=$2 AND ($3='owner' OR n.kind IN ('chat_message','schedule_changed','stock_assigned','stock_handoff','stock_due','stock_overdue')) AND `+notificationAudience, account.ID, id, account.Role)
+		WHERE recipient_id=$1 AND id=$2 AND ($3='owner' OR n.kind IN ('onboarding','chat_message','schedule_changed','stock_assigned','stock_handoff','stock_due','stock_overdue')) AND `+notificationAudience, account.ID, id, account.Role)
 	switch {
 	case err != nil:
 		serverError(w, err)

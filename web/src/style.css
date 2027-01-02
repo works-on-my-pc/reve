@@ -86,7 +86,7 @@ button.google-sign-in { display: inline-grid; place-items: center; padding: 0; b
 .task-form, .task-form-width { max-width: 36rem; }
 .task-form fieldset { display: grid; min-width: 0; gap: 1rem; margin: 0; padding: 1rem; border: 1px solid var(--border); border-radius: .75rem; }
 .task-form legend { padding-inline: .35rem; font-weight: 650; }
-.task-form textarea { display: block; width: 100%; resize: vertical; margin-top: .35rem; padding: .5rem .7rem; border: 1px solid #859a90; border-radius: .45rem; background: var(--white); color: var(--ink); font: inherit; font-weight: 400; }
+.task-form textarea, .survey textarea { display: block; width: 100%; resize: vertical; margin-top: .35rem; padding: .5rem .7rem; border: 1px solid #859a90; border-radius: .45rem; background: var(--white); color: var(--ink); font: inherit; font-weight: 400; }
 .task-form .checklist-editor { border: 0; padding-inline: 0; }
 .task-form .checklist-editor > legend { padding-inline: 0; }
 .template-list { list-style: none; padding: 0; margin: 0 0 1.5rem; border-top: 1px solid var(--border); }
@@ -261,3 +261,46 @@ button.google-sign-in { display: inline-grid; place-items: center; padding: 0; b
 .listing-editor img { display: block; height: 8rem; object-fit: contain; margin-bottom: .5rem; }
 .listing-editor button { white-space: normal; }
 .listing-editor input, .listing-editor select { max-width: 100%; }
+
+.survey { max-width:52rem; overflow-wrap:anywhere; }
+.survey fieldset { margin:0; padding:0; border:0; min-width:0; }
+.survey h1 { margin:0; flex:1 1 15rem; }
+.survey :is(button,label,select,input,textarea) { min-width:0; max-width:100%; }
+.survey .page-actions { align-items:center; margin-block:1rem; gap:.6rem 1rem; }
+.survey .page-actions label { flex:1 1 10rem; }
+.survey .survey-row {
+  display:grid; width:100%; grid-template-columns:2fr 1.7fr 1fr 1.5fr;
+  gap:.75rem; text-align:start; align-items:center; padding:1rem;
+  margin-block:.5rem; font-weight:400;
+}
+.survey-row span { color:var(--muted); min-width:0; }
+.survey-row span:nth-child(3) { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.survey-row span:last-child { font-weight:600; color:var(--ink); }
+.survey-area { display:flex; align-items:center; flex-wrap:wrap; gap:1rem; padding-block:.75rem; }
+.survey-area + .survey-area { border-block-start:1px solid var(--border); }
+.survey-area[data-missing=true] small { color:var(--error); }
+.survey-area[data-missing=true] small::before { content:""; display:inline-block; width:.9rem; height:.9rem; margin-inline-end:.4rem; vertical-align:middle; border:1px solid currentColor; background:repeating-linear-gradient(135deg,transparent 0 3px,#9ba7a3 3px 4px); }
+.survey-area img { display:block; width:6rem; height:4.5rem; object-fit:cover; border-radius:.375rem; }
+.survey-area small { display:block; color:var(--muted); font-weight:400; }
+.survey .survey-area label { margin:0; margin-inline-start:auto; }
+.survey-model { margin-block:1.5rem; }
+.survey-compare { position:relative; height:clamp(16rem,48vh,32rem); background:#eef2ef; }
+.survey-compare canvas, .survey-compare img { display:block; width:100%; height:100%; }
+.survey-compare canvas { touch-action:none; }
+.survey-compare img { position:absolute; inset:0; object-fit:contain; pointer-events:none; }
+.survey del { display:block; font-weight:normal; }
+.survey textarea { min-height:44px; }
+.survey p { white-space:pre-wrap; margin-block:.4rem; }
+.survey p + .details { margin-top:1.25rem; }
+.survey .details label { margin-bottom:.75rem; }
+.survey input[type=checkbox] { margin:0; width:1.25rem; accent-color:var(--ink); }
+.survey label:has(input[type=checkbox]) { display:flex; align-items:center; gap:.75rem; }
+.survey-review { padding-block:.6rem; border-block-start:1px solid var(--border); }
+.survey-values { display:flex; gap:1rem; white-space:pre-wrap; }
+.survey-values > * { flex:1; min-width:0; }
+.survey-values ins { background:var(--selected); font-weight:600; text-decoration:none; }
+@media (max-width:42rem) {
+  .survey .survey-row { grid-template-columns:1fr; gap:.25rem; }
+  .survey .survey-area label { margin-inline-start:0; width:100%; }
+  .survey .details { padding:.875rem; }
+}

@@ -24,15 +24,15 @@ type deviceInvitation struct {
 
 // Only the issuing manager can manage a login, and only while still assigned.
 const managedDevice = ` FROM users d
-    JOIN property_members m ON m.property_id=d.device_property_id AND m.user_id=d.device_issuer_id
-    WHERE d.device_issuer_id=$1`
+    WHERE d.device_issuer_id=$1 AND EXISTS (SELECT FROM property_members m
+    WHERE m.user_id=d.device_issuer_id AND (d.role='onboarding' OR m.property_id=d.device_property_id))`
 
 func (a *app) deviceAccounts(w http.ResponseWriter, r *http.Request, manager user) {
 	if manager.Role != "manager" {
 		writeError(w, http.StatusForbidden, "Only managers can manage invitations.")
 		return
 	}
-	rows, err := a.db.Query(r.Context(), `SELECT d.id,d.name,d.role,d.device_property_id,
+	rows, err := a.db.Query(r.Context(), `SELECT d.id,d.name,d.role,coalesce(d.device_property_id::text,''),
 		CASE WHEN d.device_code_expires_at>now() THEN 'pending'
 			WHEN d.device_code_hash IS NOT NULL THEN 'expired'
 			WHEN EXISTS(SELECT FROM sessions s WHERE s.user_id=d.id AND s.expires_at>now()) THEN 'active'
@@ -71,8 +71,8 @@ func (a *app) issueDeviceCode(w http.ResponseWriter, r *http.Request, manager us
 			writeError(w, http.StatusBadRequest, errAccountNameLength.Error())
 			return
 		}
-		if d.Name == "" || !validID(d.PropertyID) || (d.Role != "owner" && d.Role != "worker" && d.Role != "inspector") {
-			writeError(w, http.StatusBadRequest, "Enter a name and choose a property and a worker, owner or inspector role.")
+		if d.Name == "" || !invitable(d.Role, d.PropertyID) {
+			writeError(w, http.StatusBadRequest, "Enter a name and choose a role and any required property.")
 			return
 		}
 	} else if !validID(d.ID) {
@@ -82,7 +82,15 @@ func (a *app) issueDeviceCode(w http.ResponseWriter, r *http.Request, manager us
 	ctx := r.Context()
 	revoke := r.Method == http.MethodDelete
 	err := pgx.BeginFunc(ctx, a.db, func(tx pgx.Tx) error {
-		if d.ID == "" {
+		if d.ID == "" && d.Role == "onboarding" {
+			if err := tx.QueryRow(ctx, `INSERT INTO users(name,role,device_issuer_id)
+ SELECT $1,'onboarding',$2 WHERE EXISTS(SELECT FROM property_members WHERE user_id=$2) RETURNING id`, d.Name, manager.ID).Scan(&d.ID); err != nil {
+				return err
+			}
+			if _, err := tx.Exec(ctx, `INSERT INTO onboarding_specialists VALUES($1,$2)`, manager.ID, d.ID); err != nil {
+				return err
+			}
+		} else if d.ID == "" {
 			if err := tx.QueryRow(ctx, `INSERT INTO users(name,role,device_property_id,device_issuer_id)
 				SELECT $1,$2,property_id,user_id FROM property_members WHERE property_id=$3 AND user_id=$4
 				RETURNING id`, d.Name, d.Role, d.PropertyID, manager.ID).Scan(&d.ID); err != nil {
@@ -93,7 +101,7 @@ func (a *app) issueDeviceCode(w http.ResponseWriter, r *http.Request, manager us
 			}
 		} else {
 			// Serialize replacement and revocation with redemption on the same user row.
-			if err := tx.QueryRow(ctx, `SELECT d.name,d.role,d.device_property_id`+managedDevice+` AND d.id=$2 FOR UPDATE OF d`, manager.ID, d.ID).Scan(&d.Name, &d.Role, &d.PropertyID); err != nil {
+			if err := tx.QueryRow(ctx, `SELECT d.name,d.role,coalesce(d.device_property_id::text,'')`+managedDevice+` AND d.id=$2 FOR UPDATE OF d`, manager.ID, d.ID).Scan(&d.Name, &d.Role, &d.PropertyID); err != nil {
 				return err
 			}
 			if _, err := tx.Exec(ctx, `DELETE FROM sessions WHERE user_id=$1`, d.ID); err != nil {
@@ -144,8 +152,9 @@ func (a *app) redeemDeviceCode(w http.ResponseWriter, r *http.Request) {
 		err := tx.QueryRow(ctx, `UPDATE users d SET device_code_hash=NULL,device_code_expires_at=NULL
 			WHERE d.device_code_hash=$1 AND d.device_code_expires_at>now()
 			AND EXISTS(SELECT FROM property_members m JOIN users u ON u.id=m.user_id
-				WHERE m.property_id=d.device_property_id AND u.id=d.device_issuer_id AND u.role='manager')
-			AND EXISTS(SELECT FROM property_members m WHERE m.property_id=d.device_property_id AND m.user_id=d.id)
+				WHERE (d.role='onboarding' OR m.property_id=d.device_property_id) AND u.id=d.device_issuer_id AND u.role='manager')
+			AND ((d.role='onboarding' AND EXISTS(SELECT FROM onboarding_specialists WHERE specialist_id=d.id AND manager_id=d.device_issuer_id))
+ OR EXISTS(SELECT FROM property_members m WHERE m.property_id=d.device_property_id AND m.user_id=d.id))
 			RETURNING d.id,d.name,d.role`, tokenHash(input.Token)).Scan(&account.ID, &account.Name, &account.Role)
 		if err != nil {
 			return err

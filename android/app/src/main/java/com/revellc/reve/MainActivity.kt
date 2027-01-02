@@ -195,7 +195,8 @@ internal fun WorkspacePage(
         is Page.GuestHandover -> GuestHandoverScreen(model)
         Page.More -> AllSections(model)
         Page.Settings -> SettingsScreen(model, darkAppearance, setDarkAppearance)
-        Page.Chat -> if (model.account?.role == "inspector") InspectionScreen(model) else ChatInbox(model)
+        Page.Onboarding, Page.Models -> PropertyOnboarding(model)
+        Page.Chat -> if (model.account?.role == "onboarding") PropertyOnboarding(model) else if (model.account?.role == "inspector") InspectionScreen(model) else ChatInbox(model)
         Page.Inspections, Page.Findings -> InspectionScreen(model)
         Page.Finance, Page.Statement -> FinanceScreen(model)
         is Page.StatementEntry -> {
@@ -296,8 +297,8 @@ private fun InviteForm(model: WorkspaceModel, properties: List<Property>) {
         Text(stringResource(R.string.ui_create_an_account_for_one_person_they_can_sign_in_without_an_emai))
         Field(stringResource(R.string.ui_name), recipient, { recipient = it })
     } else Field(stringResource(R.string.ui_email_address), recipient, { recipient = it }, KeyboardType.Email)
-    Choice(stringResource(R.string.ui_workspace), role, listOf("Worker", "Owner", "Inspector"), { it }, true, { role = it })
-    Choice(stringResource(R.string.ui_property), property, properties, Property::name) { property = it }
+    Choice(stringResource(R.string.ui_workspace), role, listOf("Worker", "Owner", "Inspector", "Onboarding"), { it }, true, { role = it })
+    if (role != "Onboarding") Choice(stringResource(R.string.ui_property), property, properties, Property::name) { property = it }
     Button(enabled = recipient.isNotBlank() && !model.busy,
         onClick = { model.invite(recipient, role.lowercase(), property, byCode) }) {
         Text(if (byCode) stringResource(R.string.ui_create_account) else stringResource(R.string.ui_create_invitation))

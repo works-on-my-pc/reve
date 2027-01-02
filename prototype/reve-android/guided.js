@@ -3,6 +3,8 @@
 // Simulation state is isolated by sample account and comparison pane.
 function guidedLibrary(scene) {
   const examples = {
+    onboarding: ["Onboarding","onboarding"],
+    onboardingReview: ["Admin","reviewSurvey"],
     receipt: ["Worker", "receipt"],
     stock: ["Worker", "stock"],
     store: ["Admin", "store"],
@@ -18,6 +20,7 @@ function guidedLibrary(scene) {
   const [name, start] = examples[scene] || [state.role, state.page];
   const catalogs = {
     Worker: ["jobs", "claims", "chat", "receipt", "inspections", "stock"],
+    Onboarding: ["onboarding","models","chat"],
     Inspector: ["inspections", "findings", "chat", "compare"],
     Admin: [
       "jobs",
@@ -32,6 +35,7 @@ function guidedLibrary(scene) {
       "store",
       "configure",
       "audit",
+      "reviewSurvey",
     ],
     Owner: [
       "properties",
@@ -47,10 +51,11 @@ function guidedLibrary(scene) {
   catalogs.Accountant = ["audit", ...catalogs.Admin];
   const roles =
     name === "All workspace roles"
-      ? ["Worker", "Inspector", "Owner", "Admin"]
+      ? ["Worker", "Inspector", "Owner", "Admin", "Onboarding"]
       : name.split(" + ");
   const available = [...new Set(roles.flatMap((role) => catalogs[role]))];
   const titles = {
+    onboarding: "Visit", models: "Models", reviewSurvey: "Property onboarding",
     jobs: "Jobs",
     properties: "Homes",
     finance: "Finance",
@@ -77,6 +82,7 @@ function guidedLibrary(scene) {
     settings: "Settings",
   };
   const symbols = {
+    onboarding:"jobs",models:"properties",reviewSurvey:"check",
     receipt: "spending",
     stock: "checklist",
     store: "properties",
@@ -401,6 +407,13 @@ function guidedLibrary(scene) {
     const [cmd, k] = button.dataset.demo.split(":");
     const id = state.page,
       s = data.saved[id];
+    if (cmd === "survey") {
+      data.visit = k;
+      save();
+      render();
+      positionScreen();
+      return;
+    }
     if (cmd === "stock") {
       if (k === "except") supplies.reason = screen.querySelector("input").value.trim();
       if (k === "except" && !supplies.reason) return message("Enter a reason.");
@@ -562,7 +575,29 @@ function guidedLibrary(scene) {
     return form(line("step","Toilet paper · Central storage",6-s.paper,steps) +
       line("buy","Spoons · Kitchen",8-s.spoons,purchase) || "<p>Nothing missing.</p>");
   }
+  function survey(review=false) {
+    const step = data.visit || (review ? "submitted" : "assigned");
+    const next = (key, label) => action("survey:"+key,label,true);
+    const states = {
+      assigned: "<h2>09:00 · Whole property</h2><p>Ground floor, terrace and accessible exterior</p>"+next("door","Start survey"),
+      door: "<h2>Living room · Doorway</h2><p>Photograph the opposite side of the doorway.</p>"+photo+next("wall","Capture example photo"),
+      wall: "<h2>Exterior · Terrace</h2><p>Capture the wall beside the terrace entrance from a safe position.</p>"+next("sync","Capture example photo"),
+      sync: "<h2>2 photos saved on this phone</h2><p>Waiting for a connection.</p>"+next("processing","Simulate reconnect"),
+      processing: "<h2>Checking openings · 6/21</h2><p>12 photos synchronized. Confirm the room count and dimensions.</p>"+next("verified","Confirm details and simulate verification"),
+      verified: "<h2>Verified · 21/21</h2><p>Open the current model before finishing the visit.</p>"+next("opened","Inspect example model"),
+      opened: "<h2>Ground floor · Verified</h2><p>Living room · 4 × 5 m · Terrace door</p>"+photo+next("submitted","Finish visit"),
+      submitted: review ? "<h2>Review proposed changes</h2><p>Rooms · 3 previously · 4 proposed</p><p>Walkthrough verified · 21/21</p>"+next("accepted","Accept onboarding")+action("survey:returned","Return for terrace measurements") : "<h2>Submitted</h2><p>Waiting for Admin review.</p>",
+      returned: "<h2>Returned</h2><p>Confirm terrace measurements before submitting again.</p>",
+      accepted: "<h2>Accepted</h2><p>Operational setup and model release still need separate decisions.</p>"
+    };
+    return heading(review?"Property onboarding":translate(titles[state.page]),"Casa Maré · Example visit")+'<div class="form">'+states[step]+'</div>';
+  }
+  const originalChat=renderers.chat;
   Object.assign(renderers, {
+    onboarding:()=>survey(),
+    models:()=>survey(),
+    reviewSurvey:()=>survey(true),
+    chat:()=>state.role==="Onboarding"?heading("Chat","Casa Maré · Assigned visit")+"<p>Admin · Please include the terrace entrance.</p>":originalChat(),
     stock: () => stockPage(false),
     store: () => stockPage(true),
     all: () =>

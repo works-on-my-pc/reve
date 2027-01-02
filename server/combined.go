@@ -32,16 +32,18 @@ type workspaceAccess struct {
 }
 
 var roleSections = map[string][]string{
-	"worker":    {"jobs", "claims", "chat", "inspections", "stock"},
-	"inspector": {"inspections", "findings", "chat"},
-	"owner":     {"properties", "finance", "spending", "jobs", "chat", "inspections", "notifications", "bookings"},
-	"manager":   {"jobs", "properties", "finance", "chat", "spending", "inspections", "invitations", "profiles", "templates", "bookings", "guest-inbox", "guest-reviews", "guest-cases", "booking-accounting", "stock"},
+	"onboarding": {"onboarding", "models", "chat"},
+	"worker":     {"jobs", "claims", "chat", "inspections", "stock"},
+	"inspector":  {"inspections", "findings", "chat"},
+	"owner":      {"properties", "finance", "spending", "jobs", "chat", "inspections", "notifications", "bookings"},
+	"manager":    {"jobs", "properties", "finance", "chat", "spending", "inspections", "invitations", "profiles", "templates", "bookings", "guest-inbox", "guest-reviews", "guest-cases", "booking-accounting", "stock", "onboarding"},
 }
 var rolePermissions = map[string][]string{
-	"worker":    {"work.assigned", "claims.submit", "corrections.submit"},
-	"inspector": {"inspections.review"},
-	"owner":     {"statements.read", "spending.decide", "agreements.confirm", "notifications.manage"},
-	"manager":   {"jobs.manage", "inspections.assign", "spending.request", "receipts.review", "finance.manage", "bookings.manage", "invitations.manage"},
+	"onboarding": {"onboarding.assigned"},
+	"worker":     {"work.assigned", "claims.submit", "corrections.submit"},
+	"inspector":  {"inspections.review"},
+	"owner":      {"statements.read", "spending.decide", "agreements.confirm", "notifications.manage"},
+	"manager":    {"jobs.manage", "inspections.assign", "spending.request", "receipts.review", "finance.manage", "bookings.manage", "invitations.manage", "onboarding.manage"},
 }
 
 // Resolve a linked actor for one request. Never change the session profile or
@@ -59,10 +61,10 @@ func (a *app) bindWorkspace(r *http.Request, u *user) error {
 	}
 	return a.db.QueryRow(r.Context(), `SELECT id,role FROM users u
  WHERE id=$1 AND coalesce(login_id,id)=$2
- AND EXISTS(SELECT FROM property_members WHERE user_id=u.id)`, id, u.loginID).Scan(&u.ID, &u.Role)
+ AND (u.role='onboarding' OR EXISTS(SELECT FROM property_members WHERE user_id=u.id))`, id, u.loginID).Scan(&u.ID, &u.Role)
 }
 
-const workspaceMembers = ` FROM users u WHERE coalesce(u.login_id,u.id)=$1 AND EXISTS(SELECT FROM property_members WHERE user_id=u.id)
+const workspaceMembers = ` FROM users u WHERE coalesce(u.login_id,u.id)=$1 AND (u.role='onboarding' OR EXISTS(SELECT FROM property_members WHERE user_id=u.id))
  ORDER BY (u.id=$1) DESC,u.role`
 
 func (a *app) access(ctx context.Context, u user) (workspaceAccess, error) {

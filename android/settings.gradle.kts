@@ -22,3 +22,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Reve"
 include(":app")
+include(":reconstruct")

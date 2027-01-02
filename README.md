@@ -111,3 +111,7 @@ adb shell am start -a android.intent.action.VIEW -d "reve-fixture://media/$FIXTU
 ## Accounting and inspection pilot
 
 See [property workflows and permissions](docs/property-workflows.md), [accounting and migration](docs/accounting.md) and [the four phone roles](docs/android-design.md). The payment and accounting adapters are simulators. The Admin label retains the existing manager identity.
+
+### Property onboarding
+
+Follow the [onboarding integration guide](docs/property-onboarding.md) to invite a specialist, connect a reconstruction worker, test the field visit and review an accepted property.

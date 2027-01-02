@@ -1,3 +1,4 @@
+import { Onboarding } from "./onboarding";
 import { LanguagePicker, labelFor, locale, tr } from "./i18n";
 import { BookingAlerts } from "./booking-alerts";
 import {Stock} from "./stock";
@@ -152,6 +153,7 @@ function InviteForm({ properties }: { properties: Property[] }) {
 }
 
 function EmailInviteForm({ properties }: { properties: Property[] }) {
+  const [survey,setSurvey]=useState(false);
   const api = useApi();
   const [sent, setSent] = useState<{ token: string; expiresAt: string }>();
   const [busy, setBusy] = useState(false);
@@ -177,8 +179,8 @@ function EmailInviteForm({ properties }: { properties: Property[] }) {
   return <>
     <form className="details invite-form" onSubmit={submit}>
       <label>{tr("Email address")}<input type="email" name="email" required /></label>
-      <label>{tr("Workspace")}<select name="role"><option value="worker">{tr("Worker")}</option><option value="owner">{tr("Owner")}</option><option value="inspector">{tr("Inspector")}</option></select></label>
-      <label>{tr("Property")}<select name="propertyId">{properties.map((property) => <option key={property.id} value={property.id}>{property.name}</option>)}</select></label>
+      <label>{tr("Workspace")}<select name="role" onChange={e=>setSurvey(e.target.value==="onboarding")}><option value="worker">{tr("Worker")}</option><option value="owner">{tr("Owner")}</option><option value="inspector">{tr("Inspector")}</option><option value="onboarding">{labelFor("Property onboarding")}</option></select></label>
+      {!survey && <label>{tr("Property")}<select name="propertyId">{properties.map((property) => <option key={property.id} value={property.id}>{property.name}</option>)}</select></label>}
       {error && <p role="alert" className="error">{labelFor(error)}</p>}
       <button disabled={busy}>{busy ? tr("Creating…") : tr("Create invitation")}</button>
     </form>
@@ -252,6 +254,8 @@ export function WorkspacePage({initial,session,onSignOut}:{initial:Access;sessio
   const actor = actorFor(access,location.pathname,location.search);
   const has = (role:User["role"])=>access.profiles.some(p=>p.role===role);
   const user = {...session,...actor};
+  const inspectionProfiles = access.profiles.filter(p => p.role !== "onboarding");
+  const assignedChat = has("onboarding") && <Link to="/workspace/chat?assigned">{labelFor("My onboarding")} · {tr("Chat")}</Link>;
   const id = location.pathname.split("/")[3];
   return (
     <div className="workspace">
@@ -259,6 +263,7 @@ export function WorkspacePage({initial,session,onSignOut}:{initial:Access;sessio
         <Link to={home} className="wordmark">Reve</Link>
         <div className="account"><LanguagePicker /><Link to="/">{tr("Rentals")}</Link><span>{user.name}</span><button
           className="secondary"
+          data-sign-out
           disabled={signingOut}
           onClick={async () => {
             setSessionError("");
@@ -284,10 +289,13 @@ export function WorkspacePage({initial,session,onSignOut}:{initial:Access;sessio
         <Routes>
           <Route path="all" element={<Directory access={access} />} />
           <Route path="settings" element={<Settings access={access} update={update} />} />
-          <Route path="inspections" element={<Inspections profiles={access.profiles}/>} />
-          {has("inspector") && <Route path="findings" element={<Inspections profiles={access.profiles} findings/>} />}
-          {user.role==="inspector" && <Route path="chat" element={<Inspections profiles={access.profiles} />} />}
-          {user.role==="inspector" ? <Route path="*" element={<Navigate replace to={home}/>} /> : <>
+          <Route path="inspections" element={<Inspections profiles={inspectionProfiles}/>} />
+          <Route path="onboarding" element={<Onboarding admin={user.role==="manager"} combined={has("manager")&&has("onboarding")} />} />
+          <Route path="models" element={<Onboarding admin={user.role==="manager"} mode="models" />} />
+          {user.role==="onboarding" && <Route path="chat" element={<Onboarding admin={false} combined={access.profiles.length>1} mode="chat" />} />}
+          {has("inspector") && <Route path="findings" element={<Inspections profiles={inspectionProfiles} findings/>} />}
+          {user.role==="inspector" && <Route path="chat" element={<>{assignedChat}<Inspections profiles={inspectionProfiles} /></>} />}
+          {user.role==="inspector" || user.role==="onboarding" ? <Route path="*" element={<Navigate replace to={home}/>} /> : <>
           {sections.filter(name=>user.role==="manager"||user.role==="owner"&&["Accounting","Agreements","Bills and payments"].includes(name)).map(name=><Route key={name} path={"finance/"+name} element={<Finance key={name} section={name} admin={user.role==="manager"}/>} />)}
           {user.role !== "worker" && <>
             <Route path="bookings/:id?" element={<StayWorkspace />} />
@@ -321,7 +329,7 @@ export function WorkspacePage({initial,session,onSignOut}:{initial:Access;sessio
             {access.profiles.some(p=>p.role==="manager"&&p.jobs.includes(id))&&user.role==="worker"&&<Link to="?review">{tr("Review job and claims")}</Link>}
             {access.profiles.some(p=>p.role==="worker"&&p.jobs.includes(id))&&user.role==="manager"&&<Link to=".">{tr("Continue assigned work")}</Link>}
             <JobDetails role={user.role} /></>} />
-          <Route path="chat" element={<ChatInbox />} />
+          <Route path="chat" element={<>{assignedChat}<ChatInbox /></>} />
           <Route path="chat/:id" element={<ChatDetails viewerId={user.id} />} />
           {user.role !== "worker" && <>
             <Route path="income/:id" element={<IncomeDetails role={user.role} />} />

@@ -144,6 +144,8 @@ Use pill actions, 10 dp filters, 8 dp inputs and thumbnails, 12 dp notices and c
 
 ## Components
 
+- **Property onboarding** — Show the survey area, pending photos and verified stage separately. Keep Finish visit unavailable until the current model has been inspected on the phone.
+
 - **Record rows** — Make the entire row tappable. Pair a bold title with property and state. Use a thumbnail or fallback for a property. Reserve a time column only for scheduled work.
 - **Notices** — Name the affected record and explain a block or sync state in text. Keep a recovery action close to the reason.
 - **Decision panels** — Show the evidence and terms before actions. After confirmation show the result and history.

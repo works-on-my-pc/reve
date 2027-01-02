@@ -73,7 +73,7 @@ function Share({ sent, property, done }: { sent: Invitation; property: string; d
   const [feedback, setFeedback] = useState("");
   return <section className="details invite-form">
     <h2>{sent.account.name}</h2>
-    <p>{property} · {labelFor(sent.account.role)}</p>
+    <p>{[property, labelFor(sent.account.role)].filter(Boolean).join(" · ")}</p>
     <QRCodeCanvas ref={canvas} value={link} size={240} marginSize={4} title={tr("One-time Reve sign-in QR code")} />
     <p>{tr("In Reve, choose")} <strong>{tr("Accept an invitation")}</strong>{tr(", then")} <strong>{tr("Scan QR code")}</strong>.</p>
     <p>{tr("Share privately. The first person to use this link or QR code gets access. It expires")} {new Date(sent.expiresAt).toLocaleString(locale())}.</p>
@@ -99,6 +99,7 @@ function Share({ sent, property, done }: { sent: Invitation; property: string; d
 }
 
 export function DeviceAccounts({ properties }: { properties: Property[] }) {
+  const [survey,setSurvey]=useState(false);
   const api = useApi();
   const [sent, setSent] = useState<Invitation>();
   const [devices, setDevices] = useState<Device[]>([]);
@@ -116,7 +117,7 @@ export function DeviceAccounts({ properties }: { properties: Property[] }) {
   }, []);
 
   function confirmation(device: Device, action: string) {
-    return `${action} · ${device.name} · ${propertyName(device)}?\n${tr("This signs out the device and cancels any existing invitation.")}`;
+    return `${action} · ${device.name} · ${propertyName(device)||labelFor(device.role)}?\n${tr("This signs out the device and cancels any existing invitation.")}`;
   }
 
   async function issue(device?: Device, body?: object) {
@@ -126,6 +127,7 @@ export function DeviceAccounts({ properties }: { properties: Property[] }) {
     setBusy(true);
     try {
       const result = await api<Invitation>(device ? `/device-accounts/${device.id}/invitation` : "/device-accounts", { method: "POST", body });
+      setSurvey(false);
       setSent(result);
       setDevices(current => [result.account, ...current.filter(d => d.id !== result.account.id)]);
       window.scrollTo(0, 0);
@@ -154,8 +156,8 @@ export function DeviceAccounts({ properties }: { properties: Property[] }) {
     }}>
       <p>{tr("Create an account for one person. They can sign in without an email or password.")}</p>
       <label>{tr("Name")}<input name="name" required maxLength={160} autoComplete="off" /></label>
-      <label>{tr("Workspace")}<select name="role"><option value="worker">{tr("Worker")}</option><option value="owner">{tr("Owner")}</option><option value="inspector">{tr("Inspector")}</option></select></label>
-      <label>{tr("Property")}<select name="propertyId">{properties.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+      <label>{tr("Workspace")}<select name="role" onChange={e=>setSurvey(e.target.value==="onboarding")}><option value="worker">{tr("Worker")}</option><option value="owner">{tr("Owner")}</option><option value="inspector">{tr("Inspector")}</option><option value="onboarding">{labelFor("Property onboarding")}</option></select></label>
+      {!survey && <label>{tr("Property")}<select name="propertyId">{properties.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>}
       <button disabled={busy}>{tr("Create account")}</button>
     </form>
     {error && <p className="error" role="alert">{labelFor(error)}</p>}
@@ -163,7 +165,7 @@ export function DeviceAccounts({ properties }: { properties: Property[] }) {
     {!!devices.length && <h2>{tr("Invitation accounts")}</h2>}
     {devices.map(d => <section className="details invite-form" key={d.id}>
       <h3>{d.name}</h3>
-      <p>{propertyName(d)} · {labelFor(d.role)} · {labelFor(d.status)}</p>
+      <p>{[propertyName(d),labelFor(d.role),labelFor(d.status)].filter(Boolean).join(" · ")}</p>
       <div className="invite-actions">
         <button disabled={busy} onClick={() => issue(d)}>{tr("New invitation")}</button>
         {["pending", "active"].includes(d.status) &&

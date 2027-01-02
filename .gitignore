@@ -10,3 +10,6 @@
 /android/app/build/
 /android/app/google-services.json
 /scripts/owner-browser/node_modules/
+
+/android/reconstruct/build/
+/android/reconstruct/.cxx/

@@ -15,6 +15,16 @@ class WorkspaceAccessTest {
     """.trimIndent())
     private val login = Account("worker","Sample","worker").withAccess(access)
 
+    @Test fun specialistActsWithoutOperationalMembership() {
+        val specialist = WorkspaceAccess("""{"profiles":[{"id":"survey","role":"onboarding","properties":[]}]}""")
+        listOf(Page.Onboarding, Page.Models, Page.Chat).forEach {
+            assertEquals("survey", specialist.resolve(it, login)?.id)
+        }
+        val combined = WorkspaceAccess("""{"profiles":[{"id":"survey","role":"onboarding"},{"id":"admin","role":"manager"}]}""")
+        assertEquals("admin", combined.resolve(Page.Onboarding, login)?.id)
+        assertEquals("survey", combined.resolve(Page.Models, login)?.id)
+    }
+
     @Test fun choosesActorForRecordAndOperation() {
         val examples = mapOf(
             Page.JobDetails("assigned") to "worker", Page.JobDetails("other") to "manager",

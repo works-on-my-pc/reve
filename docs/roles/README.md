@@ -5,6 +5,7 @@ Choose the person doing the work. Each **master design** defines the screens, th
 | Role | First screen | Master design | Requirements | Flows |
 | --- | --- | --- | --- | --- |
 | Admin | Jobs | [Coordinate work](admin/DESIGN.md) | [Admin requirements](admin/REQUIREMENTS.md) | [Admin flows](admin/FLOWS.md) |
+| Onboarding | My onboarding | [Survey a property](onboarding/DESIGN.md) | [Requirements](onboarding/REQUIREMENTS.md) | [Flows](onboarding/FLOWS.md) |
 | Worker | My jobs | [Complete a visit](worker/DESIGN.md) | [Worker requirements](worker/REQUIREMENTS.md) | [Worker flows](worker/FLOWS.md) |
 | Owner | Properties | [Review a property](owner/DESIGN.md) | [Owner requirements](owner/REQUIREMENTS.md) | [Owner flows](owner/FLOWS.md) |
 | Inspector | Inspections | [Verify work](inspector/DESIGN.md) | [Inspector requirements](inspector/REQUIREMENTS.md) | [Inspector flows](inspector/FLOWS.md) |
@@ -21,9 +22,9 @@ See the [shared workflow and configuration guide](guided-work.md) and [interacti
 
 ## Shared requirements
 
-The [workspace roles](../../web/src/api.ts) are Admin (stored as `manager`), Worker, Owner and Inspector. Use up to three account favorites, All and Settings. Combine authorized sections without a role picker. In guided workflows show step actions at the top and capture beside the image. Accountant uses Admin permissions.
+The [workspace roles](../../web/src/api.ts) are Admin (stored as `manager`), Worker, Owner, Inspector and Onboarding. Use up to three account favorites, All and Settings. Combine authorized sections without a role picker. In guided workflows show step actions at the top and capture beside the image. Accountant uses Admin permissions.
 
-For first access, use the [invitation flow](admin/FLOWS.md#invite-a-teammate-or-owner). On Android, a Worker, Owner or Inspector can scan a QR code or paste a device link. Keep validation errors visible without exposing the code. After acceptance, verify the role and property before opening work.
+For first access, use the [invitation flow](admin/FLOWS.md#invite-a-teammate-or-owner). On Android, a Worker, Owner, Inspector or onboarding specialist can scan a QR code or paste a device link. Keep validation errors visible without exposing the code. After acceptance, verify the role and property before opening work.
 
 Name the property and current state wherever a decision depends on them. Label loading, empty results and failed requests separately. Preserve currency with every amount. Keep local saves, server confirmation, job completion, inspection, readiness, posting and payment distinct. Use synthetic data for the [booking pilot](../booking-pilot.md).
 

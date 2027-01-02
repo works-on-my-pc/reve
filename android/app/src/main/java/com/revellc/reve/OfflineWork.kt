@@ -374,14 +374,39 @@ class JobSyncWorker(context: Context, params: WorkerParameters) : CoroutineWorke
         val original = store.session()?.takeIf { it.account.includes(account) } ?: return@withContext Result.success()
         // Check the live link before reading local evidence. Each upload is checked again by the API.
         val live = try {
-            api.access(original.token).actors.find { it.id == account } ?: return@withContext Result.success()
+            api.access(original.token).actors.find { it.id == account } ?: run {
+                SurveyQueue(applicationContext, account).clearCache()
+                return@withContext Result.success()
+            }
         } catch (failure: ApiError) {
             if (failure.status == 401) store.expire(original)
-            return@withContext if (failure.status >= 500) Result.retry() else Result.success()
+            if (failure.status in setOf(401, 403, 404)) SurveyQueue(applicationContext, account).clearCache()
+            return@withContext if (failure.retrySync()) Result.retry() else Result.success()
         } catch (_: IOException) {
             return@withContext Result.retry()
         }
         var retry = false
+        if (live.role == "onboarding" || live.role == "manager") {
+            val queue = SurveyQueue(applicationContext, account)
+            for (item in queue.entries()) {
+                try {
+                    val synced = queue.sync(item, api, original.token) {
+                        store.session()?.let { it.token == original.token && it.account.includes(account) } == true
+                    }
+                    if (!synced) return@withContext Result.success()
+                } catch (failure: ApiError) {
+                    if (failure.status == 401) {
+                        store.expire(original)
+                        return@withContext Result.success()
+                    }
+                    if (failure.retrySync()) retry = true
+                } catch (_: IOException) {
+                    retry = true
+                }
+            }
+        } else {
+            SurveyQueue(applicationContext, account).clearCache()
+        }
         val findings = File(applicationContext.noBackupFilesDir, "findings-" + account)
         for (pending in findings.listFiles().orEmpty().filter { it.isFile && !it.name.endsWith(".tmp") }) {
             val session = store.session()?.takeIf { it.token == original.token && it.account.includes(account) } ?: return@withContext Result.success()

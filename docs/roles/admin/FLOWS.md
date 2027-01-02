@@ -145,3 +145,7 @@ Open All → Supplies → Setup. Configure the group, items and staff, then enab
 ## Language
 
 Open **Property listings** on web and select a Direct Reve draft. Choose a listing language, enter the translated title, description, amenities and policies, then save. After a source change, correct the text or mark it reviewed. Use the usual approval and publication steps. Check the guest page in that language.
+
+## Review property onboarding
+
+Invite a specialist by email or device link. The invitation adds the person to your roster. Open **All → My onboarding**, create a draft or select a managed property, enter each area on its own line, schedule the visit and choose the specialist. Monitor the visit, review evidence and request another photo with a location. Compare submitted fields with the previous values and inspect the model. Return a specific correction or accept. Activate a new property only when operational setup should start. Review plan, cutaway and walkthrough separately. Listing publication remains independent.

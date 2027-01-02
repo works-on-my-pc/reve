@@ -56,6 +56,7 @@ function openThread(id) {
 const sections = {
   Admin: [["jobs", "Jobs", "jobs"], ["properties", "Properties", "properties"], ["finance","Finance","spending"], ["chat", "Chat", "chat"], ["more", "More", "more"]],
   Owner: [["properties", "Properties", "properties"], ["finance","Finance","spending"], ["spending", "Approvals", "check"], ["chat", "Chat", "chat"], ["more", "More", "more"]],
+  Onboarding: [["onboarding","My onboarding","jobs"],["models","Models","properties"],["chat","Chat","chat"]],
   Inspector: [["inspections","Inspections","check"],["findings","Findings","checklist"],["chat","Chat","chat"],["more","More","more"]],
   Worker: [["jobs", "My jobs", "jobs"], ["claims","Claims","spending"], ["chat", "Chat", "chat"], ["more", "More", "more"]],
 };
@@ -304,7 +305,7 @@ function invitationsPage() {
     <section class="action-panel"><form class="form" data-form="invite">
       <label>Invite by<select name="method"><option>QR code or link</option><option>Email</option></select></label>
       <label><span id="recipient-label">Name</span><input name="recipient" required maxlength="150"></label>
-      <label>Role<select name="role"><option>Worker</option><option>Owner</option><option>Inspector</option></select></label>
+      <label>Role<select name="role"><option>Worker</option><option>Owner</option><option>Inspector</option><option>Onboarding</option></select></label>
       <label>Property<select name="property">${Object.entries(properties).map(([id, property]) => `<option value="${id}">${property.name}</option>`).join("")}</select></label>
       <button class="button" type="submit">Preview invitation</button>
       <p id="invitation-result" class="subtle" role="status" hidden></p>

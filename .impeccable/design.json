@@ -277,7 +277,7 @@
   ],
   "narrative": {
     "northStar": "Service Handover",
-    "overview": "Service Handover supplies shared Android colors, typography, layout and controls in light and dark. Keep the property, current state and next available action together. Use the [role index](docs/roles/README.md) for each role’s master design, requirements and flows.\n\nFollow the [screen guide](docs/android-design.md) and use Hanken Grotesk throughout the Android app. The [Orchard concept](docs/orchard/DESIGN.md) lives in the browser comparison. Its title token above lets Impeccable recognize Bitter in that prototype.",
+    "overview": "Show the survey area, pending photos and verified stage separately. Keep Finish visit unavailable until the current model has been inspected on the phone. Service Handover supplies shared Android colors, typography, layout and controls in light and dark. Keep the property, current state and next available action together. Use the [role index](docs/roles/README.md) for each role’s master design, requirements and flows.\n\nFollow the [screen guide](docs/android-design.md) and use Hanken Grotesk throughout the Android app. The [Orchard concept](docs/orchard/DESIGN.md) lives in the browser comparison. Its title token above lets Impeccable recognize Bitter in that prototype.",
     "keyCharacteristics": [
       "Use up to three account favorites, All and Settings. Combine authorized sections without a role picker. In guided workflows show step actions at the top and capture beside the image.",
       "Job status appears next to the relevant job and uses explicit words.",
@@ -297,6 +297,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "273276f9179a22cfb355174a8172e121632a3c84dc67b69765f0b60f8b4ec4c1"
+    "digest": "e3d261f9100bc412a9143ddaf919692f2ae0c772e3a94d7caf9ad2d11d3885fd"
   }
 }

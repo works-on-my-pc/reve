@@ -54,3 +54,7 @@ Recheck the original assignment, active source and each manual permission on ext
 ## Language
 
 Changing a listing field makes translations of that field stale. Only reviewed content from the approved revision reaches guests. Never expose a private source snapshot.
+
+## Property onboarding
+
+Verify specialist invitations without membership, assignment scope, private evidence, stage progress, specific corrections, stale proposal rejection and transactional acceptance. Drafts must have no operational records. Verify that activation and each human release decision require separate actions.

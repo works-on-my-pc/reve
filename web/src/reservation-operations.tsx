@@ -171,7 +171,7 @@ export function ScheduleNotifications({ role, loading }: { role: Role; loading: 
   const destination = role === "manager" ? "properties/booking-accounts" : role === "inspector" ? "inspections" : "jobs";
   return <RecordView<ScheduleNotice[]> path="/schedule-notifications" loading={loading}>{items => <>
     {items.filter(n => !read.includes(n.id)).map(n => <div key={n.id} className="page-actions">
-      <Link to={"/workspace/" + (n.kind.startsWith("stock_") ? "stock" : destination)}>{n.propertyName} · {n.kind.startsWith("stock_") ? labelFor(n.title) : role === "manager" ? tr("Review scheduling decisions") : tr("Check schedule changes")} · {scheduleDate(n.createdAt)}</Link>
+      <Link to={"/workspace/" + (n.kind==="onboarding" ? "onboarding"+(role==="onboarding"?"?assigned":"") : n.kind.startsWith("stock_") ? "stock" : destination)}>{n.propertyName} · {n.kind==="onboarding" || n.kind.startsWith("stock_") ? labelFor(n.title) : role === "manager" ? tr("Review scheduling decisions") : tr("Check schedule changes")} · {scheduleDate(n.createdAt)}</Link>
       <button className="secondary" disabled={saving} onClick={() => void save(async () => {
         await api("/notifications/" + n.id + "/read", { method: "PUT" });
         mark(previous => [...previous, n.id]);

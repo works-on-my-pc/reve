@@ -160,7 +160,9 @@ Use pill buttons, circular handover markers and rounded rectangles for property 
 
 ## Components
 
-- **Invitations** — Let an Admin invite a Worker, Owner or Inspector by QR code, link or email. Keep the role and property visible. Label the comparison as a preview and never issue a real code there.
+- **Property onboarding** — Show the survey area, pending photos and verified stage separately. Keep Finish visit unavailable until the current model has been inspected on the phone.
+
+- **Invitations** — Let an Admin invite a Worker, Owner, Inspector or onboarding specialist by QR code, link or email. Keep the role and property visible. Label the comparison as a preview and never issue a real code there.
 
 - **Navigation.** Use up to three account favorites, All and Settings. Combine authorized sections without a role picker. In guided workflows show step actions at the top and capture beside the image. Highlight the current tab with a capsule behind its icon (50 × 28dp) and a bold label. Details use Back.
 - **Admin.** Lead each job row with the time. On Guest handover, explain entry readiness above the linked steps. Connect their markers with a fine vertical line.

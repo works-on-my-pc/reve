@@ -701,3 +701,7 @@ Submit to the same family with a fresh operation UUID. For example, when two uni
 ```
 
 HTTP 200 returns the accepted operationId. Retry an uncertain submission unchanged, including the original actor, revision and body. A changed payload, stale revision or invalid transition returns 409. Reload the row and review quantities before starting another operation. The company revision also covers shared storage and pocket money. Only collect, depart, deliver and place can be saved for offline retry after Start work succeeds. A pending action has no effect on readiness, balances or custody until the server accepts it.
+
+## Property onboarding
+
+[Assignments, private survey uploads, reconstruction and independent decisions](property-onboarding.md) use the existing workspace session under `/api/v1/onboarding`.

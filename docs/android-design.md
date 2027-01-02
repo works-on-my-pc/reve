@@ -1,6 +1,6 @@
 # Android design guide
 
-Start with the [role index](roles/README.md). The five [Android](../PRODUCT.md) masters share [Service Handover](../DESIGN.md). **Settings → Appearance** switches between light and dark and remembers the choice on this device. On first use the app follows the system setting. The [Orchard master](orchard/DESIGN.md) documents a browser-only alternative.
+Start with the [role index](roles/README.md). The six [Android](../PRODUCT.md) masters share [Service Handover](../DESIGN.md). **Settings → Appearance** switches between light and dark and remembers the choice on this device. On first use the app follows the system setting. The [Orchard master](orchard/DESIGN.md) documents a browser-only alternative.
 
 | Design | Visual cues | Impeccable component examples |
 | --- | --- | --- |
@@ -18,6 +18,7 @@ These browser examples illustrate hierarchy and interactions with sample data. T
 | Android role | Master design | Requirements | Flows |
 | --- | --- | --- | --- |
 | Admin | [Jobs and dispatch](roles/admin/DESIGN.md) | [Admin requirements](roles/admin/REQUIREMENTS.md) | [Admin flows](roles/admin/FLOWS.md) |
+| Onboarding | [Survey](roles/onboarding/DESIGN.md) | [Requirements](roles/onboarding/REQUIREMENTS.md) | [Flows](roles/onboarding/FLOWS.md) |
 | Worker | [Visits and claims](roles/worker/DESIGN.md) | [Worker requirements](roles/worker/REQUIREMENTS.md) | [Worker flows](roles/worker/FLOWS.md) |
 | Owner | [Properties and approvals](roles/owner/DESIGN.md) | [Owner requirements](roles/owner/REQUIREMENTS.md) | [Owner flows](roles/owner/FLOWS.md) |
 | Inspector | [Checks and findings](roles/inspector/DESIGN.md) | [Inspector requirements](roles/inspector/REQUIREMENTS.md) | [Inspector flows](roles/inspector/FLOWS.md) |

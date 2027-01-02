@@ -9,6 +9,8 @@ related_targets: ["android/app/src/main/java/com/revellc/reve/PhoneTheme.kt","an
 
 Mode: Operate
 
+Onboarding specialists collect evidence by area and inspect a verified model before handing the visit to Admin.
+
 Use the [role index](../../docs/roles/README.md) for the master design, requirements and flows of each affected workspace role.
 
 ## Direction contract

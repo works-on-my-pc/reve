@@ -68,6 +68,8 @@ private fun WorkspaceModel.pageTitle(): String = when (val current = page) {
     is Page.Stays -> "Stay earnings"
     is Page.Stay -> if (current.caseId == null) "Reservation" else "Case decision"
     is Page.GuestMessages -> "Guest conversation"
+    Page.Onboarding -> if (account?.role == "manager") "Property onboarding" else "My onboarding"
+    Page.Models -> "Models"
     Page.Inspections -> "Inspections"
     Page.Findings -> "Findings"
     Page.Supplies -> "Supplies"
@@ -221,6 +223,8 @@ private fun PhoneAppBar(title: String) {
 private data class WorkspaceTab(val page: Page, val label: String, val icon: Int, val short: String = label)
 
 private val destinations = mapOf(
+    "onboarding" to WorkspaceTab(Page.Onboarding, "My onboarding", R.drawable.workspace_jobs, "Visit"),
+    "models" to WorkspaceTab(Page.Models, "Models", R.drawable.workspace_properties),
     "jobs" to WorkspaceTab(Page.Jobs, "Jobs", R.drawable.workspace_jobs),
     "stock" to WorkspaceTab(Page.Supplies, "Supplies", R.drawable.workspace_jobs),
     "claims" to WorkspaceTab(Page.Claims, "Claims", R.drawable.workspace_spending),

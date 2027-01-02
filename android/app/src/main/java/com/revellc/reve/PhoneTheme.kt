@@ -144,3 +144,16 @@ internal fun RevePhoneTheme(darkAppearance: Boolean, content: @Composable () -> 
         )
     }
 }
+
+@Composable
+internal fun surveyColor(state: com.revellc.reconstruct.Coverage): Color {
+    val palette = LocalPhoneColors.current
+    val dark = palette == handoverDark
+    return when (state) {
+        com.revellc.reconstruct.Coverage.UNOBSERVED -> palette.secondary
+        com.revellc.reconstruct.Coverage.MISSING -> if (dark) Color(0xFFFF9F9F) else Color(0xFFAF2027)
+        com.revellc.reconstruct.Coverage.RECOMMENDED -> if (dark) Color(0xFFFFD977) else Color(0xFF845C00)
+        com.revellc.reconstruct.Coverage.CAPTURED -> palette.ready
+        com.revellc.reconstruct.Coverage.CONTRADICTION -> palette.active
+    }
+}

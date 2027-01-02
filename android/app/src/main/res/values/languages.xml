@@ -1617,5 +1617,66 @@
         <item>@string/msg_stock_review</item>
         <item>@string/msg_stock_yes</item>
         <item>@string/msg_stock_urgent</item>
+        <item>@string/survey_property_onboarding</item>
+        <item>@string/survey_my_onboarding</item>
+        <item>@string/survey_onboarding</item>
+        <item>@string/survey_models</item>
+        <item>@string/survey_address</item>
+        <item>@string/survey_floors</item>
+        <item>@string/survey_rooms_and_dimensions</item>
+        <item>@string/survey_bathrooms</item>
+        <item>@string/survey_connections</item>
+        <item>@string/survey_exterior</item>
+        <item>@string/survey_notes</item>
+        <item>@string/survey_areas</item>
+        <item>@string/ui_instructions</item>
+        <item>@string/survey_specialist</item>
+        <item>@string/survey_assign</item>
+        <item>@string/survey_finish_visit</item>
+        <item>@string/survey_confirm_model</item>
+        <item>@string/survey_more_evidence_required</item>
+        <item>@string/survey_correction_required</item>
+        <item>@string/survey_processing</item>
+        <item>@string/survey_live_survey</item>
+        <item>@string/survey_guided_photos</item>
+        <item>@string/survey_tracking_paused</item>
+        <item>@string/survey_no_assignments</item>
+        <item>@string/survey_request_photo</item>
+        <item>@string/survey_return</item>
+        <item>@string/survey_activate_property</item>
+        <item>@string/survey_model_release</item>
+        <item>@string/survey_cutaway</item>
+        <item>@string/survey_walkthrough</item>
+        <item>@string/survey_plan</item>
+        <item>@string/survey_retry</item>
+        <item>@string/survey_new_property</item>
+        <item>@string/survey_current</item>
+        <item>@string/survey_enter_an_email_address_a_role_and_any_required_property</item>
+        <item>@string/survey_enter_a_name_and_choose_a_role_and_any_required_property</item>
+        <item>@string/survey_send_a_valid_capture_checksum_and_byte_range</item>
+        <item>@string/survey_private_media_storage_is_unavailable</item>
+        <item>@string/ui_name</item>
+        <item>@string/survey_property_type</item>
+        <item>@string/survey_bedrooms</item>
+        <item>@string/survey_amenities</item>
+        <item>@string/survey_offline</item>
+        <item>@string/ui_profile</item>
+        <item>@string/survey_details</item>
+        <item>@string/survey_approve</item>
+        <item>@string/survey_accept</item>
+        <item>@string/ui_message</item>
+        <item>@string/survey_stage</item>
+        <item>@string/survey_save</item>
+        <item>@string/survey_create_draft</item>
+        <item>@string/survey_create</item>
+        <item>@string/ui_refresh</item>
+        <item>@string/survey_sync</item>
+        <item>@string/survey_send</item>
+        <item>@string/survey_loading</item>
+        <item>@string/survey_left</item>
+        <item>@string/survey_right</item>
+        <item>@string/survey_up</item>
+        <item>@string/survey_down</item>
+        <item>@string/survey_quality</item>
     </array>
 </resources>

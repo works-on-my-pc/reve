@@ -19,6 +19,7 @@ data class Account(val id: String, val name: String, val role: String, val roles
 
 internal fun workspaceName(role: String): String = when (role) {
     "manager" -> "Admin workspace"
+    "onboarding" -> "Property onboarding"
     "inspector" -> "Inspector workspace"
     "owner" -> "Owner workspace"
     else -> "Worker workspace"
@@ -81,6 +82,7 @@ class ReveApi(private val baseUrl: String = BuildConfig.API_URL, private val act
         method: String = "GET",
         body: JSONObject? = null,
         upload: File? = null,
+        chunk: ByteArray? = null,
         download: File? = null,
         claimNote: String? = null,
         profile: String? = null,
@@ -97,6 +99,7 @@ class ReveApi(private val baseUrl: String = BuildConfig.API_URL, private val act
             connection.connectTimeout = 10_000
             connection.readTimeout = 15_000
             connection.setRequestProperty("Accept", if (download == null && readImage == null) "application/json" else "*/*")
+            if (path.startsWith("/onboarding")) connection.useCaches = false
             if (actor != null && token != null && !path.startsWith("/session") && !path.startsWith("/workspace")) {
                 connection.setRequestProperty("X-Reve-Context", actor)
                 connection.setRequestProperty("X-Reve-Profile", actor)
@@ -111,6 +114,13 @@ class ReveApi(private val baseUrl: String = BuildConfig.API_URL, private val act
                 connection.doOutput = true
                 connection.setRequestProperty("Content-Type", "application/json")
                 connection.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+            }
+            if (chunk != null) {
+                connection.doOutput = true
+                connection.readTimeout = 120_000
+                connection.setRequestProperty("Content-Type", "image/jpeg")
+                connection.setFixedLengthStreamingMode(chunk.size)
+                connection.outputStream.use { it.write(chunk) }
             }
             if (upload != null) {
                 connection.doOutput = true
@@ -150,6 +160,24 @@ class ReveApi(private val baseUrl: String = BuildConfig.API_URL, private val act
             connection.disconnect()
         }
     }
+
+    internal suspend fun survey(token: String, path: String, command: JSONObject? = null) =
+        try {
+            JSONObject(request("/onboarding" + path, token, if (command == null) "GET" else "POST", command))
+        } catch (failure: org.json.JSONException) {
+            throw IOException(failure)
+        }
+
+    internal suspend fun surveyFile(token: String, path: String, file: File) {
+        request("/onboarding" + path, token, download = file)
+    }
+
+    internal suspend fun surveyChunk(token: String, path: String, data: ByteArray) =
+        try {
+            JSONObject(request("/onboarding" + path, token, "PUT", chunk = data))
+        } catch (failure: org.json.JSONException) {
+            throw IOException(failure)
+        }
 
     internal suspend fun stock(token: String, path: String, command: JSONObject?): String =
         request(path, token, if (command == null) "GET" else "POST", command)
@@ -283,7 +311,7 @@ class ReveApi(private val baseUrl: String = BuildConfig.API_URL, private val act
         JSONArray(request("/device-accounts", token)).records { it.deviceAccount() }
 
     suspend fun createDevice(token: String, name: String, role: String, property: Property): Invitation {
-        val body = JSONObject().put("name", name).put("role", role).put("propertyId", property.id)
+        val body = JSONObject().put("name", name).put("role", role).put("propertyId", if (role == "onboarding") "" else property.id)
         return deviceInvitation(request("/device-accounts", token, "POST", body))
     }
 
@@ -304,7 +332,7 @@ class ReveApi(private val baseUrl: String = BuildConfig.API_URL, private val act
     }
 
     suspend fun invite(token: String, email: String, role: String, property: Property): Invitation {
-        val body = JSONObject().put("email", email).put("role", role).put("propertyId", property.id)
+        val body = JSONObject().put("email", email).put("role", role).put("propertyId", if (role == "onboarding") "" else property.id)
         val result = JSONObject(request("/invitations", token, "POST", body))
         return Invitation(result.getString("token"), result.getString("expiresAt"))
     }

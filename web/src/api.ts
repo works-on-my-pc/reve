@@ -1,5 +1,5 @@
 import {createContext, useContext, useMemo} from "react";
-export type Role = "manager" | "owner" | "worker" | "inspector";
+export type Role = "manager" | "owner" | "worker" | "inspector" | "onboarding";
 export type User = { id: string; email: string; name: string; role: Role; roles?: Role[] };
 export type Property = { id: string; name: string; accessInstructions: string };
 type LinkedTurnoverJob = { id: string; title: string };

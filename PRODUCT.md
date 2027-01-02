@@ -10,6 +10,7 @@ android
 
 Each Android role has its own master design, requirements and flows in the [role index](docs/roles/README.md).
 
+- [Onboarding](docs/roles/onboarding/DESIGN.md) surveys assigned properties and submits verified proposals.
 - [Admin](docs/roles/admin/DESIGN.md) coordinates property work, assigns inspections and reviews finances.
 - [Worker](docs/roles/worker/DESIGN.md) completes jobs, submits claims and corrects issues.
 - [Owner](docs/roles/owner/DESIGN.md) reviews statements, agreements and spending for assigned properties.
